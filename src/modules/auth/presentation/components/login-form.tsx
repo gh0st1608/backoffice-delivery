@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { LoginUseCase } from "../../application/use-cases/login.use-case";
-import { LOGIN_MESSAGES } from "./login-messages";
+import { LOGIN_MESSAGES } from "./auth-messages";
 
 const inputClass =
   "rounded-md border border-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent";
