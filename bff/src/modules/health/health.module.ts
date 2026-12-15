@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { GetHealthUseCase } from './application/use-cases/get-health.use-case';
-import { HealthController } from './presentation/controllers/health.controller';
+import { HealthController } from './interfaces/controllers/health.controller';
 
 @Module({
   controllers: [HealthController],
