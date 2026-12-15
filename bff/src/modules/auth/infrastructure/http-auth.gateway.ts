@@ -10,18 +10,14 @@ import type { LoginResponse, MeResponse } from './auth-service-responses';
 export class HttpAuthGateway implements AuthGateway {
   constructor(private readonly client: ServiceHttpClient) {}
 
-  async login(email: string, password: string): Promise<AuthTokens> {
-    const data = await this.client.request<LoginResponse>(
-      'auth',
-      'POST',
-      '/auth/login',
-      { body: { Auth: { authType: 'password', email, password } } },
-    );
-    const { accessToken, refreshToken, expiresIn } = this.required(
-      data,
-      'POST /auth/login',
-    ).Auth;
-    return { accessToken, refreshToken, expiresIn };
+  login(email: string, password: string): Promise<AuthTokens> {
+    return this.tokens('/auth/login', {
+      Auth: { authType: 'password', email, password },
+    });
+  }
+
+  refresh(refreshToken: string): Promise<AuthTokens> {
+    return this.tokens('/auth/refresh', { Auth: { refreshToken } });
   }
 
   async logout(refreshToken: string): Promise<void> {
@@ -42,6 +38,20 @@ export class HttpAuthGateway implements AuthGateway {
       'GET /auth/me',
     ).user;
     return { name, lastname, email, roles };
+  }
+
+  private async tokens(path: string, body: object): Promise<AuthTokens> {
+    const data = await this.client.request<LoginResponse>(
+      'auth',
+      'POST',
+      path,
+      { body },
+    );
+    const { accessToken, refreshToken, expiresIn } = this.required(
+      data,
+      `POST ${path}`,
+    ).Auth;
+    return { accessToken, refreshToken, expiresIn };
   }
 
   private required<T>(data: T | undefined, call: string): T {

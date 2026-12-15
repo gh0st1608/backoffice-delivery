@@ -1,1 +1,1 @@
-export type DomainExceptionKind = 'forbidden';
+export type DomainExceptionKind = 'forbidden' | 'unauthorized';

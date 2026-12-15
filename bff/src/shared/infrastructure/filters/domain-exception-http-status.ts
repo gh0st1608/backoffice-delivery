@@ -4,4 +4,5 @@ import type { DomainExceptionKind } from '../../domain/exceptions/domain-excepti
 export const DOMAIN_EXCEPTION_HTTP_STATUS: Record<DomainExceptionKind, number> =
   {
     forbidden: 403,
+    unauthorized: 401,
   };
