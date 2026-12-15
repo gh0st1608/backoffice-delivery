@@ -3,13 +3,19 @@ import type { CookieOptions, Request, Response } from 'express';
 const ACCESS_COOKIE = 'bo_access';
 const REFRESH_COOKIE = 'bo_refresh';
 
-const base: CookieOptions = {
+const sharedCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
   sameSite: 'strict',
 };
-const accessOptions: CookieOptions = { ...base, path: '/' };
-const refreshOptions: CookieOptions = { ...base, path: '/auth' };
+const accessCookieOptions: CookieOptions = {
+  ...sharedCookieOptions,
+  path: '/',
+};
+const refreshCookieOptions: CookieOptions = {
+  ...sharedCookieOptions,
+  path: '/auth',
+};
 
 // `expiresIn` is in seconds. The refresh cookie has no Max-Age: it ends with the browser session.
 export function setSessionCookies(
@@ -17,15 +23,15 @@ export function setSessionCookies(
   tokens: { accessToken: string; refreshToken: string; expiresIn: number },
 ): void {
   res.cookie(ACCESS_COOKIE, tokens.accessToken, {
-    ...accessOptions,
+    ...accessCookieOptions,
     maxAge: tokens.expiresIn * 1000,
   });
-  res.cookie(REFRESH_COOKIE, tokens.refreshToken, refreshOptions);
+  res.cookie(REFRESH_COOKIE, tokens.refreshToken, refreshCookieOptions);
 }
 
 export function clearSessionCookies(res: Response): void {
-  res.clearCookie(ACCESS_COOKIE, accessOptions);
-  res.clearCookie(REFRESH_COOKIE, refreshOptions);
+  res.clearCookie(ACCESS_COOKIE, accessCookieOptions);
+  res.clearCookie(REFRESH_COOKIE, refreshCookieOptions);
 }
 
 export const readAccessToken = (req: Request) => readCookie(req, ACCESS_COOKIE);

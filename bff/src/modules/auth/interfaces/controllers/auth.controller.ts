@@ -12,7 +12,6 @@ import { GetCurrentAdminUseCase } from '../../application/use-cases/get-current-
 import { LoginUseCase } from '../../application/use-cases/login.use-case';
 import { LogoutUseCase } from '../../application/use-cases/logout.use-case';
 import { RefreshUseCase } from '../../application/use-cases/refresh.use-case';
-import { LoginBody } from '../login.body';
 import {
   clearSessionCookies,
   readAccessToken,
@@ -23,20 +22,20 @@ import {
 @Controller('auth')
 export class AuthController {
   constructor(
-    private readonly login: LoginUseCase,
-    private readonly refresh: RefreshUseCase,
-    private readonly logout: LogoutUseCase,
-    private readonly currentAdmin: GetCurrentAdminUseCase,
+    private readonly loginUseCase: LoginUseCase,
+    private readonly refreshUseCase: RefreshUseCase,
+    private readonly logoutUseCase: LogoutUseCase,
+    private readonly getCurrentAdminUseCase: GetCurrentAdminUseCase,
   ) {}
 
   @Post('login')
   @HttpCode(200)
   async loginAdmin(
-    @Body() body: LoginBody,
+    @Body() body: { email: string; password: string },
     @Res({ passthrough: true }) res: Response,
   ) {
     // Without a JSON body Express leaves `body` undefined: auth then answers the 400.
-    const { tokens, profile } = await this.login.execute(
+    const { tokens, profile } = await this.loginUseCase.execute(
       body?.email,
       body?.password,
     );
@@ -51,7 +50,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     try {
-      const { tokens, profile } = await this.refresh.execute(
+      const { tokens, profile } = await this.refreshUseCase.execute(
         readRefreshToken(req),
       );
       setSessionCookies(res, tokens);
@@ -69,7 +68,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     try {
-      await this.logout.execute(readRefreshToken(req));
+      await this.logoutUseCase.execute(readRefreshToken(req));
     } finally {
       clearSessionCookies(res); // even if auth fails, the browser forgets the session
     }
@@ -77,6 +76,6 @@ export class AuthController {
 
   @Get('me')
   me(@Req() req: Request) {
-    return this.currentAdmin.execute(readAccessToken(req));
+    return this.getCurrentAdminUseCase.execute(readAccessToken(req));
   }
 }

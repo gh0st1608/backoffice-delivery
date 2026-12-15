@@ -1,5 +1,5 @@
 // What backend-auth sends inside `Data`.
-export interface LoginResponse {
+export interface TokensResponse {
   Auth: { accessToken: string; refreshToken: string; expiresIn: number };
 }
 

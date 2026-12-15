@@ -7,7 +7,7 @@ import { AuthGateway } from './domain/auth.gateway';
 import { HttpAuthGateway } from './infrastructure/http-auth.gateway';
 import { AuthController } from './interfaces/controllers/auth.controller';
 
-const useCase = <T>(UseCase: new (auth: AuthGateway) => T) => ({
+const provideUseCase = <T>(UseCase: new (auth: AuthGateway) => T) => ({
   provide: UseCase,
   useFactory: (auth: AuthGateway) => new UseCase(auth),
   inject: [AuthGateway],
@@ -17,10 +17,10 @@ const useCase = <T>(UseCase: new (auth: AuthGateway) => T) => ({
   controllers: [AuthController],
   providers: [
     { provide: AuthGateway, useClass: HttpAuthGateway },
-    useCase(LoginUseCase),
-    useCase(RefreshUseCase),
-    useCase(LogoutUseCase),
-    useCase(GetCurrentAdminUseCase),
+    provideUseCase(LoginUseCase),
+    provideUseCase(RefreshUseCase),
+    provideUseCase(LogoutUseCase),
+    provideUseCase(GetCurrentAdminUseCase),
   ],
 })
 export class AuthModule {}

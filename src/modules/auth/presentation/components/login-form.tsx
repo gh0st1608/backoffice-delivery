@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { LoginUseCase } from "../../application/use-cases/login.use-case";
 import { LOGIN_MESSAGES } from "./login-messages";
 
-const field =
+const inputClass =
   "rounded-md border border-border px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent";
 
 export function LoginForm({ login }: { login: LoginUseCase["execute"] }) {
@@ -44,7 +44,7 @@ export function LoginForm({ login }: { login: LoginUseCase["execute"] }) {
             type="email"
             autoComplete="username"
             required
-            className={field}
+            className={inputClass}
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -54,7 +54,7 @@ export function LoginForm({ login }: { login: LoginUseCase["execute"] }) {
             type="password"
             autoComplete="current-password"
             required
-            className={field}
+            className={inputClass}
           />
         </label>
         <p

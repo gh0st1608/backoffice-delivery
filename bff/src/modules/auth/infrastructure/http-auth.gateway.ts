@@ -4,20 +4,20 @@ import { ServiceHttpClient } from '../../../shared/infrastructure/http/service-h
 import type { AdminProfile } from '../domain/admin-profile';
 import type { AuthTokens } from '../domain/auth-tokens';
 import { AuthGateway } from '../domain/auth.gateway';
-import type { LoginResponse, MeResponse } from './auth-service-responses';
+import type { TokensResponse, MeResponse } from './auth-service-responses';
 
 @Injectable()
 export class HttpAuthGateway implements AuthGateway {
   constructor(private readonly client: ServiceHttpClient) {}
 
   login(email: string, password: string): Promise<AuthTokens> {
-    return this.tokens('/auth/login', {
+    return this.requestTokens('/auth/login', {
       Auth: { authType: 'password', email, password },
     });
   }
 
   refresh(refreshToken: string): Promise<AuthTokens> {
-    return this.tokens('/auth/refresh', { Auth: { refreshToken } });
+    return this.requestTokens('/auth/refresh', { Auth: { refreshToken } });
   }
 
   async logout(refreshToken: string): Promise<void> {
@@ -33,28 +33,24 @@ export class HttpAuthGateway implements AuthGateway {
       '/auth/me',
       { accessToken },
     );
-    const { name, lastname, email, roles } = this.required(
+    const { name, lastname, email, roles } = this.requireData(
       data,
       'GET /auth/me',
     ).user;
     return { name, lastname, email, roles };
   }
 
-  private async tokens(path: string, body: object): Promise<AuthTokens> {
-    const data = await this.client.request<LoginResponse>(
+  private async requestTokens(path: string, body: object): Promise<AuthTokens> {
+    const data = await this.client.request<TokensResponse>(
       'auth',
       'POST',
       path,
       { body },
     );
-    const { accessToken, refreshToken, expiresIn } = this.required(
-      data,
-      `POST ${path}`,
-    ).Auth;
-    return { accessToken, refreshToken, expiresIn };
+    return this.requireData(data, `POST ${path}`).Auth;
   }
 
-  private required<T>(data: T | undefined, call: string): T {
+  private requireData<T>(data: T | undefined, call: string): T {
     if (data === undefined) {
       throw new ServiceUnavailableException(
         'auth',
