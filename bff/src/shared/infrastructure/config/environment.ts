@@ -14,8 +14,12 @@ function requiredUrl(config: Record<string, unknown>, name: string): string {
   if (typeof value !== 'string' || value === '') {
     throw new Error(`Missing required environment variable: ${name}`);
   }
-  if (!URL.canParse(value)) {
-    throw new Error(`${name} is not a valid URL: ${value}`);
+  // canParse alone accepts 'localhost:3000', reading 'localhost:' as the protocol.
+  if (
+    !URL.canParse(value) ||
+    !['http:', 'https:'].includes(new URL(value).protocol)
+  ) {
+    throw new Error(`${name} must be an http or https URL`);
   }
   return value;
 }
