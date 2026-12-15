@@ -35,9 +35,10 @@ export class AuthController {
     @Body() body: LoginBody,
     @Res({ passthrough: true }) res: Response,
   ) {
+    // Without a JSON body Express leaves `body` undefined: auth then answers the 400.
     const { tokens, profile } = await this.login.execute(
-      body.email,
-      body.password,
+      body?.email,
+      body?.password,
     );
     setSessionCookies(res, tokens);
     return profile;
