@@ -53,8 +53,8 @@ export class ServiceHttpClient {
     };
     // Only GET is retried so writes are never duplicated.
     const retryDelays = method === 'GET' ? this.http.retryDelaysMs : [];
-    // It gets logged, so it holds no headers and nothing from options.query or the body.
-    const call = `${method} ${service} ${path}`;
+    // It gets logged, so it holds no headers, query string or body.
+    const call = `${method} ${service} ${path.split('?')[0]}`;
 
     for (let attempt = 0; ; attempt++) {
       const result = await this.send(url, init);

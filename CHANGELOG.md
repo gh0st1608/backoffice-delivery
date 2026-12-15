@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - Base theme tokens (colors, radii and font) in `globals.css`. They give the UI one shared palette.
 - NestJS 11 BFF in `bff/`, registered as a pnpm workspace package. It sits between the frontend and the backend services.
 - `GET /health` endpoint in the BFF returning `{ "status": "ok" }`. It lets us check that the service is up.
-- Per-environment config in the BFF: `PORT` (default 4000), the four service URLs (`AUTH_SERVICE_URL`, `SHOP_SERVICE_URL`, `ORDER_SERVICE_URL`, `PAYMENT_SERVICE_URL`), `HTTP_TIMEOUT_MS`, `HTTP_GET_RETRY_DELAYS_MS` and `INTERNAL_API_KEY`. The BFF refuses to start if a required value is missing or fails validation.
+- Per-environment config in the BFF: `PORT` (default 4000), the four service URLs (`AUTH_SERVICE_URL`, `SHOP_SERVICE_URL`, `ORDER_SERVICE_URL`, `PAYMENT_SERVICE_URL`), `HTTP_TIMEOUT_MS`, `HTTP_GET_RETRY_DELAYS_MS` and `INTERNAL_API_KEY`. Service URLs must use `http` or `https`. The BFF refuses to start if a required value is missing or fails validation.
 - Namespaced settings in the BFF with `registerAs`: `services`, `http` and `apiKey`. They are typed and injected where needed, and the key stays apart from the other settings.
 - `bff/.env.example` listing the BFF variables in sections. It documents what each environment must define.
 - Per-service HTTP client in the BFF with a base URL for each service. Locally each service has its own port; in production all four can point to the API Gateway.

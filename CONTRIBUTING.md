@@ -50,16 +50,19 @@ Dependency rules:
 
 - `domain` imports nothing.
 - `application` imports only `domain`.
-- `infrastructure` implements the ports defined in `domain`.
-- `presentation` uses `application` through `di/`.
-- `src/app` imports only from `modules/<context>/index.ts`.
+- `infrastructure` implements the ports defined in `domain` and may import `application` and `domain`.
+- `presentation`, the HTTP layer (`interfaces` in the BFF), imports only `application`. Its dependencies come from the composition root, never by importing `di/`.
+- `src/app` imports only from `modules/<context>/index.ts` and `shared/ui`.
 - A module must not import the internal layers of another module.
+- `src/shared` and `bff/src/shared` follow the same layers and never import from `modules/`.
+
+The composition root is the only place where dependencies are wired: `src/di` and the routes in `src/app` in the frontend; `main.ts`, `app.module.ts` and each `*.module.ts` in the BFF.
 
 ### BFF (`bff/`)
 
 The NestJS BFF follows the same layers inside `bff/src/modules/<context>/`:
 
-- Controllers live in `presentation`.
+- Controllers live in `interfaces`, the BFF name for the `presentation` layer.
 - Each Nest `*.module.ts` plays the role of `di/`: it wires use cases and controllers.
 - Use cases are plain classes registered with `useFactory`, so `application` still imports only `domain`.
 - `bff/src/app.module.ts` imports modules only through their `index.ts`.
