@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
+import { AuthModule } from './modules/auth';
 import { HealthModule } from './modules/health';
 import { apiKeyConfig } from './shared/infrastructure/config/api-key.config';
 import { validate } from './shared/infrastructure/config/environment';
@@ -18,6 +19,7 @@ import { HttpModule } from './shared/infrastructure/http/http.module';
       load: [servicesConfig, httpConfig, apiKeyConfig, webConfig],
     }),
     HttpModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],
