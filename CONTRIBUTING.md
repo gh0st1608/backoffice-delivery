@@ -52,7 +52,7 @@ Dependency rules:
 - `application` imports only `domain`.
 - `infrastructure` implements the ports defined in `domain` and may import `application` and `domain`.
 - `presentation`, the HTTP layer (`interfaces` in the BFF), imports only `application`. Its dependencies come from the composition root, never by importing `di/`.
-- `src/app` imports only from `modules/<context>/index.ts` and `shared/ui`.
+- `src/app` imports only from `modules/<context>/index.ts`, `di` and `shared/ui`.
 - A module must not import the internal layers of another module.
 - `src/shared` and `bff/src/shared` follow the same layers and never import from `modules/`.
 
