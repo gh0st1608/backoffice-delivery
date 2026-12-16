@@ -62,7 +62,7 @@ export class ServiceHttpClient {
         return this.unwrap<T>(result, service, call);
       }
       if (result instanceof Response && result.status < 500) {
-        if (!options.accessToken && [401, 403].includes(result.status)) {
+        if (!options.accessToken && result.status === 403) {
           throw new InternalCallRejectedException(
             service,
             `${call} failed: status ${result.status}`,

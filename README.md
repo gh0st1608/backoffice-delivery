@@ -20,3 +20,19 @@ Steps:
 7. Check it with `curl localhost:4000/health`, which should return `{"status":"ok"}`.
 
 In production, every variable, including `INTERNAL_API_KEY`, comes from the secret environment variables of the hosting platform, never from a file.
+
+## Run the backoffice locally
+
+Prerequisites:
+
+- The BFF running, as described above.
+- An admin user in the auth service: only accounts with the `admin` role can log in, and they are created by hand in the auth database.
+
+Steps:
+
+1. Copy `.env.example` to `.env.local`. It sets `NEXT_PUBLIC_BFF_URL=http://localhost:4000`.
+2. Check that `WEB_ORIGIN` in `bff/.env` is `http://localhost:3100`, the port of the frontend, so the BFF accepts its requests and cookies.
+3. Start the frontend with `pnpm dev`. It serves on `http://localhost:3100`.
+4. Open `http://localhost:3100`. Without a session it goes to `/login`.
+
+The session cookies are `Secure`, which browsers accept on `localhost`. Safari does not, so use Chrome or Firefox locally.

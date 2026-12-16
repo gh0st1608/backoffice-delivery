@@ -1,10 +1,17 @@
 import Link from "next/link";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  headerAction,
+  children,
+}: {
+  headerAction?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-card p-4">
+      <header className="flex items-center justify-between border-b border-border bg-card p-4">
         <span className="text-lg font-semibold">Foodstore Backoffice</span>
+        {headerAction}
       </header>
       <div className="flex flex-1">
         <aside className="w-56 border-r border-border bg-card p-4">

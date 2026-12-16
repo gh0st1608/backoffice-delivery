@@ -4,6 +4,7 @@ export type Environment = {
   SHOP_SERVICE_URL: string;
   ORDER_SERVICE_URL: string;
   PAYMENT_SERVICE_URL: string;
+  WEB_ORIGIN: string;
   HTTP_TIMEOUT_MS: string;
   HTTP_GET_RETRY_DELAYS_MS: string;
   INTERNAL_API_KEY: string;
@@ -62,6 +63,7 @@ export function validate(config: Record<string, unknown>): Environment {
     SHOP_SERVICE_URL: requiredUrl(config, 'SHOP_SERVICE_URL'),
     ORDER_SERVICE_URL: requiredUrl(config, 'ORDER_SERVICE_URL'),
     PAYMENT_SERVICE_URL: requiredUrl(config, 'PAYMENT_SERVICE_URL'),
+    WEB_ORIGIN: requiredUrl(config, 'WEB_ORIGIN'),
     HTTP_TIMEOUT_MS: requiredMatch(
       config,
       'HTTP_TIMEOUT_MS',
