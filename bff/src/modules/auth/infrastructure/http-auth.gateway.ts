@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ServiceUnavailableException } from '../../../shared/infrastructure/exceptions/service-unavailable.exception';
 import { ServiceHttpClient } from '../../../shared/infrastructure/http/service-http-client';
+import { NotAuthenticatedException } from '../domain/exceptions/not-authenticated.exception';
+import { ServiceRequestFailedException } from '../../../shared/infrastructure/exceptions/service-request-failed.exception';
 import type { AdminProfile } from '../domain/admin-profile';
 import type { AuthTokens } from '../domain/auth-tokens';
 import { AuthGateway } from '../domain/auth.gateway';
@@ -16,8 +18,21 @@ export class HttpAuthGateway implements AuthGateway {
     });
   }
 
-  refresh(refreshToken: string): Promise<AuthTokens> {
-    return this.requestTokens('/auth/refresh', { Auth: { refreshToken } });
+  async refresh(refreshToken: string): Promise<AuthTokens> {
+    try {
+      return await this.requestTokens('/auth/refresh', {
+        Auth: { refreshToken },
+      });
+    } catch (error) {
+      // Auth answers 401 when the refresh token is expired, revoked or reused.
+      if (
+        error instanceof ServiceRequestFailedException &&
+        error.httpStatus === 401
+      ) {
+        throw new NotAuthenticatedException();
+      }
+      throw error;
+    }
   }
 
   async logout(refreshToken: string): Promise<void> {
