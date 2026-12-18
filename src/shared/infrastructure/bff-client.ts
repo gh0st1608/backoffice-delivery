@@ -14,7 +14,8 @@ export class BffClient {
     if (response.status !== 401) return response;
     const renewal = await this.renewSession();
     if (renewal.ok) return this.send(path, init);
-    return renewal.status >= 500 || renewal.status === 429 ? renewal : response;
+    const serviceFailed = renewal.status >= 500 || renewal.status === 429;
+    return serviceFailed ? renewal : response;
   }
 
   private send(path: string, init: RequestInit): Promise<Response> {
@@ -30,16 +31,14 @@ export class BffClient {
   // The promise serializes them within this tab and the lock across tabs (they share cookies).
   // Callers only read the status of the shared response, never its body.
   private renewSession(): Promise<Response> {
-    if (!this.renewing) {
-      this.renewing = this.renewWithLock().finally(() => {
-        this.renewing = undefined;
-      });
-    }
+    this.renewing ??= this.renewWithLock().finally(() => {
+      this.renewing = undefined;
+    });
     return this.renewing;
   }
 
   private async renewWithLock(): Promise<Response> {
-    return navigator.locks.request("backoffice-session-refresh", async () =>
+    return navigator.locks.request("backoffice-session-refresh", () =>
       this.send("/auth/refresh", { method: "POST" }),
     );
   }
