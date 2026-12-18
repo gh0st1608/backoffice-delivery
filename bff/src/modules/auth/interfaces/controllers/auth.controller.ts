@@ -8,6 +8,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { isSessionRejected } from '../../application/is-session-rejected';
 import { GetCurrentAdminUseCase } from '../../application/use-cases/get-current-admin.use-case';
 import { LoginUseCase } from '../../application/use-cases/login.use-case';
 import { LogoutUseCase } from '../../application/use-cases/logout.use-case';
@@ -56,7 +57,7 @@ export class AuthController {
       setSessionCookies(res, tokens);
       return profile;
     } catch (error) {
-      clearSessionCookies(res); // any failure ends the session: it fails closed
+      if (isSessionRejected(error)) clearSessionCookies(res);
       throw error;
     }
   }
