@@ -2,7 +2,10 @@
 export class BffClient {
   private renewing?: Promise<Response>;
 
-  constructor(private readonly bffUrl: string) {}
+  constructor(
+    private readonly bffUrl: string,
+    private readonly timeoutMs: number,
+  ) {}
 
   // On a 401 it renews the session once and repeats the call. If the renewal fails because the
   // service is down or limited, that answer is returned: the session may still be valid.
@@ -15,7 +18,12 @@ export class BffClient {
   }
 
   private send(path: string, init: RequestInit): Promise<Response> {
-    return fetch(`${this.bffUrl}${path}`, { ...init, credentials: "include" });
+    return fetch(`${this.bffUrl}${path}`, {
+      ...init,
+      credentials: "include",
+      // A BFF that never answers would leave the screen waiting forever.
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
   }
 
   // Every renewal rotates the token, so two at once can revoke the whole session.
