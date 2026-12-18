@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - "Run the BFF locally" section in `README.md`. It explains the local setup step by step.
 - Admin login in the BFF: `POST /auth/login` checks the credentials with the auth service and then the role through `GET /auth/me`. Only users with the `admin` role get in; any other account is logged out at once and receives 403.
 - Session cookies set by the BFF: `bo_access` and `bo_refresh`, both `HttpOnly`, `Secure` and `SameSite=Strict`. The browser never sees the tokens; `bo_refresh` is only sent to `/auth`.
-- `POST /auth/refresh`, `POST /auth/logout` and `GET /auth/me` in the BFF. Refresh and `me` check the admin role again, because cookies are set by the client. If a refresh fails, the cookies are cleared. Logout always clears them.
+- `POST /auth/refresh`, `POST /auth/logout` and `GET /auth/me` in the BFF. Refresh and `me` check the admin role again, because cookies are set by the client. If auth rejects the refresh with 401, the cookies are cleared. Logout always clears them.
 - CORS in the BFF for `WEB_ORIGIN` with credentials, so the browser can send the session cookies.
 - Login page at `/login` with its own messages for wrong credentials, accounts without access, too many attempts and service down.
 - Session in the frontend. One client for the BFF renews the session once when a call returns 401 and repeats it; tabs share one renewal through `navigator.locks`. A session guard checks `/auth/me` before the panel shows, with a loading indicator and, if the BFF is down, a message with a retry button instead of a redirect to the login. The header has a "Cerrar sesión" button.
@@ -41,3 +41,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 - Starter template images in `public/`. Nothing in the app used them after the home page change.
 - Geist font and its `next/font` loading. The theme now uses the system font stack.
+
+### Fixed
+
+- A failed session renewal no longer ends the session unless auth rejects it with 401. If auth is down, times out or answers 429, the cookies are kept so the admin can try again.
+- The session guard shows the "Servicio no disponible" message with a retry button when the session cannot be renewed because the service is down or limited. Before, it sent the admin to the login.
+- Calls to the BFF stop after 10 seconds. The login and the panel no longer wait forever when the BFF does not answer.
