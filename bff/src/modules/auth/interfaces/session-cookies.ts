@@ -3,10 +3,13 @@ import type { CookieOptions, Request, Response } from 'express';
 const ACCESS_COOKIE = 'bo_access';
 const REFRESH_COOKIE = 'bo_refresh';
 
+// The backoffice and the BFF are on different sites, so the cookies need `none` to travel.
+// `partitioned` ties them to the backoffice: no other site can send the session.
 const sharedCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
-  sameSite: 'strict',
+  sameSite: 'none',
+  partitioned: true,
 };
 const accessCookieOptions: CookieOptions = {
   ...sharedCookieOptions,
