@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // GitHub Pages only serves static files, under the name of the repository.
+  output: "export",
+  basePath: "/backoffice-delivery",
+  trailingSlash: true,
   turbopack: {
     rules: {
       "*.css": {

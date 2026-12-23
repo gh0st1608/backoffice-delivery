@@ -32,7 +32,30 @@ Steps:
 
 1. Copy `.env.example` to `.env.local`. It sets `NEXT_PUBLIC_BFF_URL=http://localhost:4000`.
 2. Check that `WEB_ORIGIN` in `bff/.env` is `http://localhost:3100`, the port of the frontend, so the BFF accepts its requests and cookies.
-3. Start the frontend with `pnpm dev`. It serves on `http://localhost:3100`.
-4. Open `http://localhost:3100`. Without a session it goes to `/login`.
+3. Start the frontend with `pnpm dev`.
+4. Open `http://localhost:3100/backoffice-delivery/`. Without a session it goes to the login page.
 
 The session cookies are `Secure`, which browsers accept on `localhost`. Safari does not, so use Chrome or Firefox locally.
+
+## Deployment
+
+A push to `main` deploys the frontend to GitHub Pages (`https://gh0st1608.github.io/backoffice-delivery/`) and the BFF to Render. Each one has its own workflow and is deployed only when its files change.
+
+The session cookies are `SameSite=None; Secure; Partitioned`, because the two are on different sites. Logging in needs Chrome or Edge 114, Firefox 141, Safari 26.2 or later.
+
+### One-time setup
+
+Render, as a Web Service connected to this repository:
+
+- Branch `main`, root directory empty, region Virginia, auto-deploy off, health check path `/health`.
+- Build command: `corepack enable && pnpm install --frozen-lockfile && pnpm --filter bff build`.
+- Start command: `pnpm --filter bff start:prod`.
+- Environment variables: `AUTH_SERVICE_URL`, `SHOP_SERVICE_URL`, `ORDER_SERVICE_URL` and `PAYMENT_SERVICE_URL` (all four are the API Gateway URL), `WEB_ORIGIN` (`https://gh0st1608.github.io`, with no path or final slash), `HTTP_TIMEOUT_MS`, `HTTP_GET_RETRY_DELAYS_MS` and `INTERNAL_API_KEY`. Render sets `PORT`, and `.node-version` sets the Node version.
+
+GitHub, in the repository settings:
+
+- Pages: source "GitHub Actions".
+- Actions variable `NEXT_PUBLIC_BFF_URL`: the Render URL, with no final slash. Without it the build on `main` fails.
+- Actions secret `RENDER_DEPLOY_HOOK_URL`: the deploy hook of the Render service.
+
+The free plan of Render stops the BFF after 15 minutes without traffic, and it takes about a minute to start again. Until then the backoffice shows "Servicio no disponible".
